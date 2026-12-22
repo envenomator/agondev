@@ -24,8 +24,9 @@ TARGET=ez80-none-elf
 
 # Tools and flags
 ## Compiler
-CC=$(TOOLBINDIR)/ez80-clang
-CFLAGS=-mllvm -z80-gas-style -B$(TOOLBINDIR)/z80-none-elf- -fno-integrated-as -fno-addrsig -Xclang -mdouble=64 -nostdinc -I$(PROJECTINCLUDEDIR) -isystem $(INCLUDEDIR) -target $(TARGET) -DAGONDEV -Oz -Wa,-march=$(ARCH) -fno-threadsafe-statics -fcolor-diagnostics
+CLANG_VERSION ?= $(or $(shell cat $(LIBDIR)/libagon.compiler 2>/dev/null),19)
+include $(AGONDEV_TOOLCHAIN)/config/compiler.mk
+CFLAGS=-mllvm -z80-gas-style $(Z80_OFFSET_FLAG) -B$(TOOLBINDIR)/z80-none-elf- -fno-integrated-as -fno-addrsig -Xclang -mdouble=64 -nostdinc -I$(PROJECTINCLUDEDIR) -isystem $(INCLUDEDIR) -target $(TARGET) -DAGONDEV -Oz -Wa,-march=$(ARCH) -fno-threadsafe-statics -fcolor-diagnostics
 CXXFLAGS=$(CFLAGS) -isystem $(INCLUDEDIR)/c++
 
 ## Assembler
@@ -54,7 +55,7 @@ ARFLAGS=rcs
 
 # project directories
 SRCDIR=src
-OBJDIR=obj/ez80
+OBJDIR=obj/ez80/clang$(CC_MAJOR)
 BINDIR=bin
 # Intermediate linker binary - no program name set yet
 LINKBINARY=$(BINDIR)/$(NAME).noname.bin
@@ -74,6 +75,12 @@ OBJS=$(patsubst $(SRCDIR)/%.asm, $(OBJDIR)/%.o, $(shell find $(SRCDIR) -name '*.
 all: $(BINDIR) $(BINARY)
 	@echo [Done]
 
+# Cached objects may predate a binary built by the other compiler.
+ifneq ($(CC_MAJOR),$(shell cat $(BINDIR)/.$(NAME).compiler 2>/dev/null))
+.PHONY: FORCE_RELINK
+$(LINKBINARY) $(BINARY): FORCE_RELINK
+endif
+
 # Final binary
 $(BINARY): $(BINDIR) $(LINKBINARY)
 	@echo '[Start address $(RAM_START)]'
@@ -81,6 +88,7 @@ $(BINARY): $(BINDIR) $(LINKBINARY)
 	@echo [Setting name \'$(NAME).bin\' in binary]
 	@cp $(LINKBINARY) $(BINARY)
 	$(V)$(SETPROGNAME) $(BINARY) >/dev/null
+	@echo $(CC_MAJOR) > $(BINDIR)/.$(NAME).compiler
 
 # Temporary 'program.bin' linked binary
 $(LINKBINARY): $(BINDIR) $(OBJS) $(LIBDIR)/libagon.a
@@ -91,9 +99,14 @@ $(LINKBINARY): $(BINDIR) $(OBJS) $(LIBDIR)/libagon.a
 lib: $(BINDIR) $(LIBRARY)
 	@echo [Done]
 
-$(LIBRARY):$(OBJS)
+ifneq ($(CC_MAJOR),$(shell cat $(LIBRARY).compiler 2>/dev/null))
+.PHONY: FORCE_LIBRARY
+$(LIBRARY): FORCE_LIBRARY
+endif
+$(LIBRARY): $(OBJS) | $(BINDIR)
 	@echo [Creating library $(LIBRARY)]
 	$(V)$(AR) $(ARFLAGS) $(LIBRARY) $(OBJS)
+	@echo $(CC_MAJOR) > $(LIBRARY).compiler
 
 # Compile each .c file into .o file
 $(OBJDIR)/%.o: $(SRCDIR)/%.c
@@ -153,4 +166,4 @@ $(BINDIR):
 	@mkdir $(BINDIR)
 
 clean:
-	@$(RM) -r $(BINDIR) $(OBJDIR) 
+	@$(RM) -r $(BINDIR) obj/ez80
