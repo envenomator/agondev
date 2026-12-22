@@ -8,14 +8,15 @@
  
 #include <stdio.h>
 #include <stdint.h>
+#include <string.h>
 #include <agon/mos.h>
 
 static char rtc_buffer[33];
 
 int main( void )
 {
-	volatile RTC_DATA *rtc = getsysvar_rtc();
-	RTC_DATA rtc_cur, rtc_prev;
+	volatile SYSVAR_RTCDATA *rtc = getsysvar_rtc();
+	SYSVAR_RTCDATA rtc_cur, rtc_prev;
 
 	printf("MOS timer & RTC program\r\n\r\n");
 
@@ -33,10 +34,10 @@ int main( void )
 		uint32_t t = getsysvar_time();
 		rtc_cur = *rtc;
 		printf( "%s timer %ld\r\n", rtc_buffer, (long)t );
-		if ( rtc_cur.rtc_data != rtc_prev.rtc_data ) {
-			printf( "RTC changed: %d, %d, %d, %d, %d, %d, %d, %d\r\n",
-				rtc->year+1980, rtc->month+1, rtc->day, rtc->day_of_year, rtc->day_of_week,
-				rtc->hour, rtc->minute, rtc->second );
+		if ( memcmp(&rtc_cur, &rtc_prev, sizeof rtc_cur) != 0 ) {
+			printf( "RTC changed: %04d-%02d-%02d %02d:%02d:%02d\r\n",
+				rtc_cur.year + 1980, rtc_cur.month + 1, rtc_cur.day,
+				rtc_cur.hour, rtc_cur.minute, rtc_cur.second );
 			rtc_prev = rtc_cur;
 		}
 		for ( int j = 0; j < 10; j++ ) waitvblank();

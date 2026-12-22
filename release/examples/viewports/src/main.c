@@ -11,7 +11,6 @@ Example of:
 #include <stdint.h>
 #include <stdio.h>
 #include <agon/vdp.h>
-#include <agon/vdp_keyboard.h>
 
 const uint8_t screen_mode = 8;
 

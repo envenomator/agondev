@@ -2,6 +2,8 @@
 
 	.section	.text
 	.global	__ishrs_1_fast
+	.global	__ishrs_1
+__ishrs_1:
 __ishrs_1_fast:
 	push	hl
 	ld	hl, 2
