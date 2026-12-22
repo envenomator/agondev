@@ -17,16 +17,11 @@ TAR_DIR         := ./agondev
 
 ### Tools
 CC :=$(TOOL_DIR)/ez80-clang
-AS :=$(TOOL_DIR)/$(EZ80ARCH)-as
-AR :=$(TOOL_DIR)/$(EZ80ARCH)-ar
+AS :=$(TOOL_DIR)/z80-none-elf-as
+AR :=$(TOOL_DIR)/z80-none-elf-ar
 
 ### Arguments
-# Clang 15 needs explicit IY/IX zero offsets for GAS. Clang 19 removed this option.
-Z80_OFFSET_FLAG :=
-ifneq (,$(findstring clang version 15.,$(shell $(CC) --version)))
-Z80_OFFSET_FLAG := -mllvm -z80-print-zero-offset
-endif
-CCFLAGS := -mllvm -z80-gas-style $(Z80_OFFSET_FLAG) -fno-integrated-as -fno-addrsig -Xclang -mdouble=64 -target $(EZ80ARCH) -Oz -Wa,-march=ez80+full -I $(RELEASE_INC_DIR)
+CCFLAGS := -mllvm -z80-gas-style -B$(TOOL_DIR)/z80-none-elf- -fno-integrated-as -fno-addrsig -Xclang -mdouble=64 -target $(EZ80ARCH) -Oz -Wa,-march=ez80+full -I $(RELEASE_INC_DIR)
 ARFLAGS := rcs
 ASFLAGS := -march=ez80+full -I $(RELEASE_INC_DIR)
 
@@ -91,17 +86,17 @@ libraries: check-libagon
 # Force every archive member into a real application link, even on incremental builds.
 CHECK_MAIN := $(BUILD_DIR)/check-libagon/main.o
 CHECK_SCRIPT := $(RELEASE_DIR)/config/linker.conf
-$(CHECK_MAIN): tests/check-libagon/main.c Makefile $(TOOL_DIR)/$(EZ80ARCH)-clang.cfg
+$(CHECK_MAIN): tests/check-libagon/main.c Makefile
 	@mkdir -p $(@D)
 	$(CC) $(CCFLAGS) -c $< -o $@
 
 check-libagon: $(LIBAGON) $(CHECK_MAIN) $(CHECK_SCRIPT)
 	@echo [ Checking all libagon.a members ]
-	$(TOOL_DIR)/$(EZ80ARCH)-ld --no-gc-sections --no-undefined \
+	$(TOOL_DIR)/z80-none-elf-ld --no-gc-sections --no-undefined \
 	    -defsym=RAM_START=0x040000 -defsym=RAM_SIZE=0x070000 \
 	    -defsym=STACKTOP=0x0B0000 -defsym=_has_exit_handler=0 \
 	    -T $(CHECK_SCRIPT) --oformat binary -o $(BUILD_DIR)/check-libagon/test.bin \
 	    $(CHECK_MAIN) --whole-archive $(LIBAGON) --no-whole-archive
 
-$(OBJS): Makefile $(TOOL_DIR)/ez80-none-elf-clang.cfg $(wildcard $(SRC_DIR)/softfloat/*.h $(SRC_DIR)/libmath64/*.h $(SRC_DIR)/libmath/*.h $(RELEASE_INC_DIR)/*.h)
+$(OBJS): Makefile $(wildcard $(SRC_DIR)/softfloat/*.h $(SRC_DIR)/libmath64/*.h $(SRC_DIR)/libmath/*.h $(RELEASE_INC_DIR)/*.h)
 $(BUILD_DIR)/libc/nanoprintf.o: $(SRC_DIR)/libc/nanoprintf.h $(SRC_DIR)/libc/format_float.h

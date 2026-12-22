@@ -24,21 +24,16 @@ TARGET=ez80-none-elf
 
 # Tools and flags
 ## Compiler
-CC=$(TOOLBINDIR)/ez80-none-elf-clang
-# Clang 15 needs explicit IY/IX zero offsets for GAS. Clang 19 removed this option.
-Z80_OFFSET_FLAG :=
-ifneq (,$(findstring clang version 15.,$(shell $(CC) --version)))
-Z80_OFFSET_FLAG := -mllvm -z80-print-zero-offset
-endif
-CFLAGS=-mllvm -z80-gas-style $(Z80_OFFSET_FLAG) -fno-integrated-as -fno-addrsig -Xclang -mdouble=64 -nostdinc -I$(PROJECTINCLUDEDIR) -isystem $(INCLUDEDIR) -target $(TARGET) -DAGONDEV -Oz -Wa,-march=$(ARCH) -fno-threadsafe-statics -fcolor-diagnostics
+CC=$(TOOLBINDIR)/ez80-clang
+CFLAGS=-mllvm -z80-gas-style -B$(TOOLBINDIR)/z80-none-elf- -fno-integrated-as -fno-addrsig -Xclang -mdouble=64 -nostdinc -I$(PROJECTINCLUDEDIR) -isystem $(INCLUDEDIR) -target $(TARGET) -DAGONDEV -Oz -Wa,-march=$(ARCH) -fno-threadsafe-statics -fcolor-diagnostics
 CXXFLAGS=$(CFLAGS) -isystem $(INCLUDEDIR)/c++
 
 ## Assembler
-ASM=$(TOOLBINDIR)/ez80-none-elf-as
+ASM=$(TOOLBINDIR)/z80-none-elf-as
 ASMFLAGS=-march=$(ARCH) -I $(INCLUDEDIR)
 
 ## Linker
-LINKER=$(TOOLBINDIR)/ez80-none-elf-ld
+LINKER=$(TOOLBINDIR)/z80-none-elf-ld
 ifeq ($(LDHAS_ARG_PROCESSING),1)
   # Link with alternative symbols that handle arg_processing code:
 	LINKER_ARG=-defsym=_parse_option=___arg_processing -defsym=_putchar=_putchar_arg_processing -defsym=_getchar=_getchar_arg_processing
@@ -54,7 +49,7 @@ LINKERLIBFLAGS=-L$(PROJECTLIBDIR) $(LIBS) -L$(LIBDIR) -l agon
 SETPROGNAME=$(TOOLBINDIR)/agondev-setname
 
 ## Archiver
-AR=$(TOOLBINDIR)/ez80-none-elf-ar
+AR=$(TOOLBINDIR)/z80-none-elf-ar
 ARFLAGS=rcs
 
 # project directories
