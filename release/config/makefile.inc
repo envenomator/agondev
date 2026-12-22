@@ -25,7 +25,12 @@ TARGET=ez80-none-elf
 # Tools and flags
 ## Compiler
 CC=$(TOOLBINDIR)/ez80-none-elf-clang
-CFLAGS=-mllvm -z80-gas-style -fno-integrated-as -fno-addrsig -Xclang -mdouble=64 -nostdinc -I$(PROJECTINCLUDEDIR) -isystem $(INCLUDEDIR) -target $(TARGET) -DAGONDEV -Oz -Wa,-march=$(ARCH) -fno-threadsafe-statics -fcolor-diagnostics
+# Clang 15 needs explicit IY/IX zero offsets for GAS. Clang 19 removed this option.
+Z80_OFFSET_FLAG :=
+ifneq (,$(findstring clang version 15.,$(shell $(CC) --version)))
+Z80_OFFSET_FLAG := -mllvm -z80-print-zero-offset
+endif
+CFLAGS=-mllvm -z80-gas-style $(Z80_OFFSET_FLAG) -fno-integrated-as -fno-addrsig -Xclang -mdouble=64 -nostdinc -I$(PROJECTINCLUDEDIR) -isystem $(INCLUDEDIR) -target $(TARGET) -DAGONDEV -Oz -Wa,-march=$(ARCH) -fno-threadsafe-statics -fcolor-diagnostics
 CXXFLAGS=$(CFLAGS) -isystem $(INCLUDEDIR)/c++
 
 ## Assembler
