@@ -26,7 +26,7 @@ TARGET=ez80-none-elf
 ## Compiler
 CLANG_VERSION ?= $(or $(shell cat $(LIBDIR)/libagon.compiler 2>/dev/null),19)
 include $(AGONDEV_TOOLCHAIN)/config/compiler.mk
-CFLAGS=-mllvm -z80-gas-style $(Z80_OFFSET_FLAG) -B$(TOOLBINDIR)/z80-none-elf- -fno-integrated-as -fno-addrsig -Xclang -mdouble=64 -nostdinc -I$(PROJECTINCLUDEDIR) -isystem $(INCLUDEDIR) -target $(TARGET) -DAGONDEV -Oz -Wa,-march=$(ARCH) -fno-threadsafe-statics -fcolor-diagnostics
+CFLAGS=-mllvm -z80-gas-style $(Z80_OFFSET_FLAG) -B$(TOOLBINDIR)/z80-none-elf- -fno-integrated-as -fno-addrsig -Xclang -mdouble=64 -nostdinc -I$(PROJECTINCLUDEDIR) -isystem $(INCLUDEDIR) -target $(TARGET) -DAGONDEV -Oz $(if $(filter 19,$(CC_MAJOR)),-mllvm -split-spill-mode=size) -Wa,-march=$(ARCH) -fno-threadsafe-statics -fcolor-diagnostics
 CXXFLAGS=$(CFLAGS) -isystem $(INCLUDEDIR)/c++
 
 ## Assembler

@@ -16,14 +16,14 @@ TAR_DIR         := ./agondev
 
 ### Tools
 TOOLBINDIR := $(TOOL_DIR)
-CLANG_VERSION ?= 15
+CLANG_VERSION ?= 19
 include $(RELEASE_DIR)/config/compiler.mk
 BUILD_DIR := ./build/lib/clang$(CC_MAJOR)
 AS :=$(TOOL_DIR)/z80-none-elf-as
 AR :=$(TOOL_DIR)/z80-none-elf-ar
 
 ### Arguments
-CCFLAGS := -mllvm -z80-gas-style $(Z80_OFFSET_FLAG) -B$(TOOL_DIR)/z80-none-elf- -fno-integrated-as -fno-addrsig -Xclang -mdouble=64 -target $(EZ80ARCH) -Oz -Wa,-march=ez80+full -I $(RELEASE_INC_DIR)
+CCFLAGS := -mllvm -z80-gas-style $(Z80_OFFSET_FLAG) -B$(TOOL_DIR)/z80-none-elf- -fno-integrated-as -fno-addrsig -Xclang -mdouble=64 -target $(EZ80ARCH) -Oz $(if $(filter 19,$(CC_MAJOR)),-mllvm -split-spill-mode=size) -Wa,-march=ez80+full -I $(RELEASE_INC_DIR)
 ARFLAGS := rcs
 ASFLAGS := -march=ez80+full -I $(RELEASE_INC_DIR)
 
