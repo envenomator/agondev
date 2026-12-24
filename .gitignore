@@ -1,18 +1,8 @@
 *.gz
 .vscode/
-llvm-project/
-llvm-build/
 build/
-build_lib/
-dist/
-obj/
-download/
 release/bin/*
-!release/bin/ez80-none-elf-clang.cfg
-release/lib
-hexload-send.spec
-src/tools/agondev-setname/bin/
-src/tools/agondev-config/bin/
+release/lib/*
 
 # MacOS
 ._*

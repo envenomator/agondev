@@ -15,15 +15,13 @@ TOOL_DIR        := $(RELEASE_DIR)/bin
 TAR_DIR         := ./agondev
 
 ### Tools
-TOOLBINDIR := $(TOOL_DIR)
-CLANG_VERSION ?= 19
-include $(RELEASE_DIR)/config/compiler.mk
-BUILD_DIR := ./build/lib/clang$(CC_MAJOR)
+override CC := $(TOOL_DIR)/ez80-clang
+BUILD_DIR := ./build/lib
 AS :=$(TOOL_DIR)/z80-none-elf-as
 AR :=$(TOOL_DIR)/z80-none-elf-ar
 
 ### Arguments
-CCFLAGS := -mllvm -z80-gas-style $(Z80_OFFSET_FLAG) -B$(TOOL_DIR)/z80-none-elf- -fno-integrated-as -fno-addrsig -Xclang -mdouble=64 -target $(EZ80ARCH) -Oz $(if $(filter 19,$(CC_MAJOR)),-mllvm -split-spill-mode=size) -Wa,-march=ez80+full -I $(RELEASE_INC_DIR)
+CCFLAGS := -mllvm -z80-gas-style -B$(TOOL_DIR)/z80-none-elf- -fno-integrated-as -fno-addrsig -Xclang -mdouble=64 -target $(EZ80ARCH) -Oz -mllvm -split-spill-mode=size -Wa,-march=ez80+full -I $(RELEASE_INC_DIR)
 ARFLAGS := rcs
 ASFLAGS := -march=ez80+full -I $(RELEASE_INC_DIR)
 
@@ -57,16 +55,10 @@ $(RELEASE): $(RELEASE_DIR) $(LIBAGON) | check-libagon
 	@$(RM) -r $(TAR_DIR)
  
 # Ranlib all library objects into single AGON library
-# Recreate the shared archive even when switching back to cached objects.
-ifneq ($(CC_MAJOR),$(shell cat $(RELEASE_LIB_DIR)/libagon.compiler 2>/dev/null))
-.PHONY: FORCE_ARCHIVE
-$(LIBAGON): FORCE_ARCHIVE
-endif
 $(LIBAGON): $(OBJS) | $(RELEASE_LIB_DIR)
 	@echo [ Creating AGON library ]
 	@$(RM) -f $(LIBAGON)
 	$(AR) $(ARFLAGS) $(LIBAGON) $(OBJS)
-	@echo $(CC_MAJOR) > $(RELEASE_LIB_DIR)/libagon.compiler
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
 	@mkdir -p $(@D)
@@ -96,7 +88,14 @@ libraries: check-libagon
 # Force every archive member into a real application link, even on incremental builds.
 CHECK_MAIN := $(BUILD_DIR)/check-libagon/main.o
 CHECK_SCRIPT := $(RELEASE_DIR)/config/linker.conf
-$(CHECK_MAIN): tests/check-libagon/main.c Makefile $(RELEASE_DIR)/config/compiler.mk
+
+# Install missing tools once before any parallel compilation or assembly.
+$(CC):
+	./get-tools.sh
+
+$(OBJS) $(CHECK_MAIN): | $(CC)
+
+$(CHECK_MAIN): tests/check-libagon/main.c Makefile
 	@mkdir -p $(@D)
 	$(CC) $(CCFLAGS) -c $< -o $@
 
@@ -108,5 +107,5 @@ check-libagon: $(LIBAGON) $(CHECK_MAIN) $(CHECK_SCRIPT)
 	    -T $(CHECK_SCRIPT) --oformat binary -o $(BUILD_DIR)/check-libagon/test.bin \
 	    $(CHECK_MAIN) --whole-archive $(LIBAGON) --no-whole-archive
 
-$(OBJS): Makefile $(RELEASE_DIR)/config/compiler.mk $(wildcard $(SRC_DIR)/softfloat/*.h $(SRC_DIR)/libmath64/*.h $(SRC_DIR)/libmath/*.h $(RELEASE_INC_DIR)/*.h)
+$(OBJS): Makefile $(wildcard $(SRC_DIR)/softfloat/*.h $(SRC_DIR)/libmath64/*.h $(SRC_DIR)/libmath/*.h $(RELEASE_INC_DIR)/*.h)
 $(BUILD_DIR)/libc/nanoprintf.o: $(SRC_DIR)/libc/nanoprintf.h $(SRC_DIR)/libc/format_float.h
