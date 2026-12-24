@@ -1,9 +1,7 @@
 # AGON dev C/C++ toolchain
+Agondev is a C/C++ toolchain for the Agon, based on modern open-source software that can be ported to many platforms.
+The toolchain is released for Linux (x86_64 / arm64) and MacOS (arm64). Windows is supported using WSL.
 
-The toolchain is compiled for Linux (x86_64 / arm64) and MacOS (arm64) only. Windows is supported using WSL.
-
-## Purpose
-To assemble a C/C++ toolchain for the Agon, based on modern open-source software that can be ported to many platforms
 ## Installation guides
 - [Ubuntu Linux installation guide](docs/install-linux.md)
 - [MacOS installation guide](docs/install-mac.md)
