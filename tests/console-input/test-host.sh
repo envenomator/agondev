@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
-lib=../../src/lib/libc
+lib=../../src/libc
 # Rename exported stdio symbols so host libc and sanitizers keep their own ABI.
 renames=''
 for name in stdin stdout stderr fgetc getchar putchar putch ungetc fflush ferror clearerr fgets gets_s fread scanf fscanf fopen freopen fclose; do
