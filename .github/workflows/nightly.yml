@@ -7,48 +7,36 @@ on:
 concurrency: nightly-release
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  changes:
+  nightly:
     runs-on: ubuntu-22.04
-    outputs:
-      commit: ${{ steps.check.outputs.commit }}
     steps:
       - uses: actions/checkout@v5
         with:
           ref: master
+          persist-credentials: false
       - id: check
         name: Compare master with the last nightly
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           commit=$(git rev-parse HEAD)
-          previous=$(git ls-remote --refs origin refs/tags/nightly)
-          if [[ "$commit" != "${previous%%[[:space:]]*}" ]]; then
+          previous=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/nightly" \
+            --jq '.[] | select(.ref == "refs/tags/nightly") | .object.sha')
+          if [[ "$commit" != "$previous" ]]; then
             echo "commit=$commit" >> "$GITHUB_OUTPUT"
           fi
-
-  build:
-    needs: changes
-    if: needs.changes.outputs.commit != ''
-    uses: ./.github/workflows/release_full.yml
-    with:
-      commit: ${{ needs.changes.outputs.commit }}
-
-  publish:
-    needs: [changes, build]
-    runs-on: ubuntu-22.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: agondev-*
-          merge-multiple: true
+      - name: Build all release archives
+        if: steps.check.outputs.commit != ''
+        run: bash .github/build-release.sh
       - name: Publish nightly prerelease
+        if: steps.check.outputs.commit != ''
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          COMMIT: ${{ needs.changes.outputs.commit }}
+          COMMIT: ${{ steps.check.outputs.commit }}
         run: |
           cat > notes.md <<'NOTES'
           This release is automatically built from the master branch. Use only if you want a bleeding-edge toolchain.

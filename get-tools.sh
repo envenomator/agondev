@@ -2,7 +2,12 @@
 # Requires curl, python3 and unzip. Run from any directory.
 set -eu
 cd -P "$(dirname "$0")"
-platform="$(uname -s)_$(uname -m)"
+# An explicit platform installs tools for packaging without executing them.
+case "${1:-}" in
+    "") platform="$(uname -s)_$(uname -m)" ;;
+    Linux_x86_64|Linux_aarch64|Darwin_arm64) platform=$1 ;;
+    *) echo "Unsupported platform: $1" >&2; exit 1 ;;
+esac
 if [ -L release ] || [ -L release/bin ]; then
     echo "Refusing to replace tools through a symbolic link." >&2
     exit 1

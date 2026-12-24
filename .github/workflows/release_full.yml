@@ -7,75 +7,19 @@ on:
         description: New release tag (e.g. v1.0.0)
         required: true
         type: string
-  # The nightly workflow reuses only the build matrix.
-  workflow_call:
-    inputs:
-      commit:
-        required: true
-        type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  build:
-    strategy:
-      matrix:
-        include:
-          - runner: ubuntu-22.04
-            platform: linux_x86_64
-          - runner: ubuntu-22.04-arm
-            platform: linux_aarch64
-          - runner: macos-15
-            platform: darwin_arm64
-    runs-on: ${{ matrix.runner }}
+  draft:
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ inputs.commit || github.sha }}
           persist-credentials: false
-      - name: Install Ubuntu dependencies
-        if: matrix.runner == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y curl python3 unzip
-      - name: Install macOS dependencies
-        if: runner.os == 'macOS'
-        run: |
-          brew install curl python unzip
-          for formula in curl python unzip; do
-            echo "$(brew --prefix "$formula")/bin" >> "$GITHUB_PATH"
-          done
-      - name: Build archive
-        if: matrix.runner != 'ubuntu-22.04-arm'
-        run: make
-      # ARM64 ez80-clang requires glibc 2.36. Ubuntu 22.04 provides 2.35.
-      - name: Build ARM64 archive with Debian Bookworm
-        if: matrix.runner == 'ubuntu-22.04-arm'
-        run: |
-          docker run --rm -v "$GITHUB_WORKSPACE:/src" -w /src debian:bookworm-slim \
-            sh -ec '
-              apt-get update
-              apt-get install -y --no-install-recommends build-essential ca-certificates curl python3 unzip
-              make
-            '
-      - uses: actions/upload-artifact@v4
-        with:
-          name: agondev-${{ matrix.platform }}
-          path: agondev-${{ matrix.platform }}.tar.gz
-          if-no-files-found: error
-
-  draft:
-    if: github.event_name == 'workflow_dispatch'
-    needs: build
-    runs-on: ubuntu-22.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: agondev-*
-          merge-multiple: true
+      - name: Build all release archives
+        run: bash .github/build-release.sh
       - name: Create tag and draft release
         env:
           GH_TOKEN: ${{ github.token }}

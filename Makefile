@@ -47,6 +47,11 @@ all: $(RELEASE)
 	@echo [ Done ]
 
 $(RELEASE): $(LIBAGON) | check-libagon
+
+# Repackage a checked library without executing the replacement host tools.
+.PHONY: package
+$(RELEASE) package:
+	@test -s $(LIBAGON) && test -x $(CC)
 	@$(RM) -r $(TAR_DIR)
 	@mkdir -p $(TAR_DIR)
 	@cp -R $(RELEASE_DIR)/* $(TAR_DIR)/
