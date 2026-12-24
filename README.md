@@ -1,8 +1,6 @@
 # AGON dev C/C++ toolchain
-## Status
-Pre-release
 
-The toolchain is currently compiled for Linux (x86_64 / arm64) and MacOS (arm64) only. Windows is supported using WSL.
+The toolchain is compiled for Linux (x86_64 / arm64) and MacOS (arm64) only. Windows is supported using WSL.
 
 ## Purpose
 To assemble a C/C++ toolchain for the Agon, based on modern open-source software that can be ported to many platforms
@@ -159,15 +157,14 @@ If for example the library basename is 'example', the library will be compiled t
 The compiled library must be manually copied to another project's lib directory for inclusion there. Don't forget to set the LIBS Makefile option in the latter project, e.g. LIBS=-lexample
 
 ## Build toolchain from source
-1) clone this repo
-2) Run the make_tools.sh shell script. You need the essentials for compiling and making stuff, e.g. using apt-get install build-essential, but also ninja. This is a hefty build that takes a long time and a lot of memory. About 30min on my AMD 4650, taking up 14-15GB of memory. When it finishes, all binary tools are in the ./release/bin folder
-3) Perform a 'make clean;make all' to build the Agon libraries
+1) Install curl python3 and unzip
+2) clone this repo
+3) Perform a 'make clean;make' to download all external tools and build the Agon libraries
 
 ## Toolchain components
-- Clang 15.0 C/C++ compiler, emitting ez80 code, forked from (https://github.com/CE-Programming/llvm-project) and patched to output GNU-AS compatible assembly syntax
-- GNU AS assembler, compiled to accept ez80 syntax and output ez80-none-elf objects. Please check the [official manual](https://sourceware.org/binutils/docs-2.25/as/index.html) for syntax and assembler directives
+- Clang 19.0 C/C++ compiler, emitting ez80 code, forked from (https://github.com/CE-Programming/llvm-project)
+- GNU AS assembler, compiled to accept ez80 syntax and output ez80-none-elf objects. Please check the [official manual](https://sourceware.org/binutils/docs-2.47/as/index.html) for syntax and assembler directives
 - GNU LD linker, compiled to link ez80-none-elf objects
-- A significant portion of code from the [AgDev](https://github.com/pcawte/AgDev) toolchain, which is an extension of the [CEDev](https://ce-programming.github.io/toolchain/index.html) toolchain to target the Agon platform
 
 ## Licenses and notices
 
