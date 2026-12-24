@@ -170,10 +170,10 @@ Agondev's own code is licensed under the GNU Lesser General Public License v3.0 
 
 | Component | License or notice |
 | --- | --- |
-| Agondev code, including its contributions to `libagon.a` | [LGPLv3](release/LICENSE.txt) and the [GPLv3 terms it incorporates](release/COPYING.txt) |
-| `ez80-none-elf-clang` compiler, including the LLVM code generator | [Clang](release/Clang-LICENSE.txt) and [LLVM](release/LLVM-LICENSE.txt) — Apache 2.0 with LLVM exceptions and legacy University of Illinois/NCSA notices |
-| GNU Binutils, including the assembler (`as`), linker (`ld`), archiver (`ar`) and profiler (`gprof`) | [GPLv3](release/COPYING.txt) or later. The profiler also includes code covered by the [gprof BSD notices](release/gprof-LICENSE.txt). |
-| `agondev-config` path handling and executable discovery | [MIT notices for cwalk and whereami](release/agondev-config-LICENSE.txt) |
-| Berkeley SoftFloat floating-point routines in `libagon.a` | [BSD 3-Clause](release/SoftFloat-LICENSE.txt) |
-| Single-precision math routines derived from fdlibm via Newlib in `libagon.a` | [Sun Microsystems permission notice](release/fdlibm-LICENSE.txt) |
-| nanoprintf formatted output in `libagon.a` | [Zero-Clause BSD (0BSD) or the Unlicense](release/nanoprintf-LICENSE.txt) |
+| Agondev code, including its contributions to `libagon.a` | [LGPLv3](release/LICENSE/LICENSE.txt) and the [GPLv3 terms it incorporates](release/COPYING.txt) |
+| `ez80-none-elf-clang` compiler, including the LLVM code generator | [Clang](release/LICENSE/Clang-LICENSE.txt) and [LLVM](release/LICENSE/LLVM-LICENSE.txt) — Apache 2.0 with LLVM exceptions and legacy University of Illinois/NCSA notices |
+| GNU Binutils, including the assembler (`as`), linker (`ld`), archiver (`ar`) and profiler (`gprof`) | [GPLv3](release/LICENSE/COPYING.txt) or later. The profiler also includes code covered by the [gprof BSD notices](release/gprof-LICENSE.txt). |
+| `agondev-config` path handling and executable discovery | [MIT notices for cwalk and whereami](release/LICENSE/agondev-config-LICENSE.txt) |
+| Berkeley SoftFloat floating-point routines in `libagon.a` | [BSD 3-Clause](release/LICENSE/SoftFloat-LICENSE.txt) |
+| Math routines derived from fdlibm via Newlib in `libagon.a` | [Sun Microsystems permission notice](release/LICENSE/fdlibm-LICENSE.txt) |
+| nanoprintf formatted output in `libagon.a` | [Zero-Clause BSD (0BSD) or the Unlicense](release/LICENSE/nanoprintf-LICENSE.txt) |
