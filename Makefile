@@ -46,7 +46,7 @@ RELEASE := agondev-$(OS_NAME)_$(ARCH).tar.gz
 all: $(RELEASE)
 	@echo [ Done ]
 
-$(RELEASE): $(RELEASE_DIR) $(LIBAGON) | check-libagon
+$(RELEASE): $(LIBAGON) | check-libagon
 	@$(RM) -r $(TAR_DIR)
 	@mkdir -p $(TAR_DIR)
 	@cp -R $(RELEASE_DIR)/* $(TAR_DIR)/
@@ -72,8 +72,8 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.asm
 	@mkdir -p $(@D)
 	$(AS) $(ASFLAGS) $< -o $@
 
-$(RELEASE_LIB_DIR): $(RELEASE_DIR)
-	@mkdir -p $(RELEASE_DIR)/lib
+$(RELEASE_LIB_DIR):
+	@mkdir -p $@
 
 .PHONY: clean
 clean:
