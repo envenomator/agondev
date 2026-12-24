@@ -7,7 +7,7 @@ ARCH    := $(shell uname -m | tr 'A-Z' 'a-z')
 EZ80ARCH := ez80-none-elf
 
 ### Directories
-SRC_DIR         := ./src/lib
+SRC_DIR         := ./src
 RELEASE_DIR     := ./release
 RELEASE_LIB_DIR := $(RELEASE_DIR)/lib
 RELEASE_INC_DIR := $(RELEASE_DIR)/include
@@ -83,9 +83,11 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.asm
 $(RELEASE_LIB_DIR): $(RELEASE_DIR)
 	@mkdir -p $(RELEASE_DIR)/lib
 
+.PHONY: clean
 clean:
-	@$(RM) -r ./build/lib
-	@$(RM) -rf $(RELEASE_LIB_DIR)
+	@$(RM) -r $(RELEASE_LIB_DIR)
+	@$(RM) -r ./build
+	@$(RM) $(RELEASE)
 
 
 .PHONY: libraries check-libagon
