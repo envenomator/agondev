@@ -35,7 +35,7 @@ jobs:
           ref: ${{ inputs.commit || github.sha }}
           persist-credentials: false
       - name: Install Ubuntu dependencies
-        if: runner.os == 'Linux'
+        if: matrix.runner == 'ubuntu-22.04'
         run: |
           sudo apt-get update
           sudo apt-get install -y curl python3 unzip
@@ -47,7 +47,18 @@ jobs:
             echo "$(brew --prefix "$formula")/bin" >> "$GITHUB_PATH"
           done
       - name: Build archive
+        if: matrix.runner != 'ubuntu-22.04-arm'
         run: make
+      # ARM64 ez80-clang requires glibc 2.36. Ubuntu 22.04 provides 2.35.
+      - name: Build ARM64 archive with Debian Bookworm
+        if: matrix.runner == 'ubuntu-22.04-arm'
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/src" -w /src debian:bookworm-slim \
+            sh -ec '
+              apt-get update
+              apt-get install -y --no-install-recommends build-essential ca-certificates curl python3 unzip
+              make
+            '
       - uses: actions/upload-artifact@v4
         with:
           name: agondev-${{ matrix.platform }}
