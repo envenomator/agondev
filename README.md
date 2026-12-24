@@ -170,7 +170,7 @@ Agondev's own code is licensed under the GNU Lesser General Public License v3.0 
 
 | Component | License or notice |
 | --- | --- |
-| Agondev code, including its contributions to `libagon.a` | [LGPLv3](release/LICENSE/LICENSE.txt) and the [GPLv3 terms it incorporates](release/COPYING.txt) |
+| Agondev code, including its contributions to `libagon.a` | [LGPLv3](release/LICENSE/LICENSE.txt) and the [GPLv3 terms it incorporates](release/LICENSE/COPYING.txt) |
 | `ez80-none-elf-clang` compiler, including the LLVM code generator | [Clang](release/LICENSE/Clang-LICENSE.txt) and [LLVM](release/LICENSE/LLVM-LICENSE.txt) — Apache 2.0 with LLVM exceptions and legacy University of Illinois/NCSA notices |
 | GNU Binutils, including the assembler (`as`), linker (`ld`), archiver (`ar`) and profiler (`gprof`) | [GPLv3](release/LICENSE/COPYING.txt) or later. The profiler also includes code covered by the [gprof BSD notices](release/gprof-LICENSE.txt). |
 | `agondev-config` path handling and executable discovery | [MIT notices for cwalk and whereami](release/LICENSE/agondev-config-LICENSE.txt) |
